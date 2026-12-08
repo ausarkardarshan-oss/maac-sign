@@ -2502,3 +2502,59 @@ body.dark .wiz-field-btn-label {
   flex-direction: column;
   gap: 12px;
 }
+
+/* ── Signature Requests Table (fits single page without horizontal scroll) ── */
+.requests-tablewrap {
+  overflow-x: visible;
+}
+
+.requests-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.requests-table th,
+.requests-table td {
+  padding: 15px 12px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.requests-table th:first-child,
+.requests-table td:first-child {
+  padding-left: 22px;
+}
+
+.requests-table th:last-child,
+.requests-table td:last-child {
+  padding-right: 22px;
+}
+
+.requests-table th:nth-child(1) { width: 22%; }
+.requests-table th:nth-child(2) { width: 19%; }
+.requests-table th:nth-child(3) { width: 17%; }
+.requests-table th:nth-child(4) { width: 11%; }
+.requests-table th:nth-child(5) { width: 11%; }
+.requests-table th:nth-child(6) { width: 20%; }
+
+.requests-table td .btngroup {
+  gap: 6px;
+}
+
+.requests-table td .btn {
+  padding: 7px 11px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+@media (max-width: 720px) {
+  .requests-tablewrap {
+    overflow-x: auto;
+  }
+
+  .requests-table {
+    min-width: 680px;
+  }
+}

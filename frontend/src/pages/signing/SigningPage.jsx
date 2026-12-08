@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { signingService } from '../../services/signingService.js';
 import { toast } from '../../components/common/Toast.jsx';
+import TypedSignaturePicker from '../../components/common/TypedSignaturePicker.jsx';
+import { SIGNATURE_FONTS, renderTypedSignatureToPng } from '../../utils/signatureFonts.js';
 
 export function SigningPage() {
   const { token } = useParams();
@@ -12,6 +14,7 @@ export function SigningPage() {
   // Signature state
   const [signType, setSignType] = useState('type'); // 'type' | 'draw' | 'upload'
   const [typedName, setTypedName] = useState('');
+  const [signatureFont, setSignatureFont] = useState(SIGNATURE_FONTS[0].id);
   const [uploadedImage, setUploadedImage] = useState(null);
   const [uploadedFileName, setUploadedFileName] = useState('');
   const [removeBg, setRemoveBg] = useState(true);
@@ -204,7 +207,7 @@ export function SigningPage() {
         toast('Please type your name for the signature');
         return;
       }
-      sigData = `Typed: ${typedName.trim()}`;
+      sigData = await renderTypedSignatureToPng(typedName, signatureFont);
     } else if (signType === 'upload') {
       if (!uploadedImage) {
         toast('Please upload or choose a signature image from your gallery');
@@ -555,35 +558,14 @@ export function SigningPage() {
 
               <form onSubmit={handleSubmit}>
                 {signType === 'type' && (
-                  <div>
-                    <div className="formfield">
-                      <label htmlFor="typed-name">Full Legal Name</label>
-                      <input
-                        id="typed-name"
-                        value={typedName}
-                        onChange={(e) => setTypedName(e.target.value)}
-                        placeholder="Type your name"
-                        required
-                      />
-                    </div>
-                    {typedName && (
-                      <div
-                        style={{
-                          background: '#f9fbfa',
-                          border: '1px solid #dfe9e4',
-                          borderRadius: '10px',
-                          padding: '18px 24px',
-                          fontFamily: 'cursive, "Brush Script MT", sans-serif',
-                          fontSize: '28px',
-                          color: '#123e35',
-                          letterSpacing: '1px',
-                          margin: '12px 0',
-                        }}
-                      >
-                        {typedName}
-                      </div>
-                    )}
-                  </div>
+                  <TypedSignaturePicker
+                    typedName={typedName}
+                    onNameChange={setTypedName}
+                    selectedFont={signatureFont}
+                    onFontChange={setSignatureFont}
+                    inputId="typed-name"
+                    required
+                  />
                 )}
 
                 {signType === 'draw' && (

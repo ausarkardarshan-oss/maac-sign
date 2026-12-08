@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { documentService } from '../../services/documentService.js';
 import { toast } from '../common/Toast.jsx';
+import TypedSignaturePicker from '../common/TypedSignaturePicker.jsx';
+import { SIGNATURE_FONTS, getSignatureFont, renderTypedSignatureToPng } from '../../utils/signatureFonts.js';
 
 /**
  * SelfSignWorkflow — allows the authenticated user to upload a PDF, sign it
@@ -22,6 +24,7 @@ export function SelfSignWorkflow({ docs: initialDocs, onClose, onSuccess }) {
   // Signing state
   const [signType, setSignType] = useState('type'); // 'type' | 'draw' | 'upload'
   const [typedName, setTypedName] = useState('');
+  const [signatureFont, setSignatureFont] = useState(SIGNATURE_FONTS[0].id);
   const [uploadedImage, setUploadedImage] = useState(null);
   const [uploadedFileName, setUploadedFileName] = useState('');
   const [removeBg, setRemoveBg] = useState(true);
@@ -262,7 +265,7 @@ export function SelfSignWorkflow({ docs: initialDocs, onClose, onSuccess }) {
     let sigData = '';
     if (signType === 'type') {
       if (!typedName.trim()) { setSignError('Please type your name'); return; }
-      sigData = `Typed: ${typedName.trim()}`;
+      sigData = await renderTypedSignatureToPng(typedName, signatureFont);
     } else if (signType === 'upload') {
       if (!uploadedImage) { setSignError('Please upload or choose a signature image from your gallery'); return; }
       sigData = uploadedImage;
@@ -412,17 +415,13 @@ export function SelfSignWorkflow({ docs: initialDocs, onClose, onSuccess }) {
             </div>
 
             {signType === 'type' && (
-              <div>
-                <div className="formfield">
-                  <label>Full Legal Name</label>
-                  <input value={typedName} onChange={(e) => setTypedName(e.target.value)} placeholder="Type your name" />
-                </div>
-                {typedName && (
-                  <div style={{ background: '#f9fbfa', border: '1px solid #dfe9e4', borderRadius: '10px', padding: '18px 24px', fontFamily: 'cursive, "Brush Script MT", sans-serif', fontSize: '28px', color: '#123e35', letterSpacing: '1px', margin: '12px 0' }}>
-                    {typedName}
-                  </div>
-                )}
-              </div>
+              <TypedSignaturePicker
+                typedName={typedName}
+                onNameChange={setTypedName}
+                selectedFont={signatureFont}
+                onFontChange={setSignatureFont}
+                inputId="self-typed-name"
+              />
             )}
 
             {signType === 'draw' && (
@@ -615,7 +614,15 @@ export function SelfSignWorkflow({ docs: initialDocs, onClose, onSuccess }) {
                     {signType === 'upload' && uploadedImage ? (
                       <img src={uploadedImage} alt="Sig" style={{ maxHeight: '90%', maxWidth: '90%', objectFit: 'contain' }} />
                     ) : signType === 'type' && typedName ? (
-                      <span style={{ fontFamily: 'cursive, "Brush Script MT", sans-serif', fontSize: '14px', color: '#123e35' }}>
+                      <span
+                        style={{
+                          fontFamily: getSignatureFont(signatureFont).fontFamily,
+                          fontStyle: getSignatureFont(signatureFont).fontStyle,
+                          fontWeight: getSignatureFont(signatureFont).fontWeight,
+                          fontSize: '15px',
+                          color: '#123e35',
+                        }}
+                      >
                         {typedName}
                       </span>
                     ) : (

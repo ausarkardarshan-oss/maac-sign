@@ -57,23 +57,6 @@ export function RequestsPage() {
     }
   };
 
-  const handleCopyLink = async (r, rec) => {
-    const targetRec = rec || (r.recipients && r.recipients.find((x) => x.status !== 'signed')) || r.recipients?.[0];
-    if (!targetRec) return;
-    setActionLoading(`${r.id}_${targetRec.id}`);
-    try {
-      const res = await signingService.getRecipientLink(r.id, targetRec.id);
-      if (res?.invitationUrl) {
-        await navigator.clipboard.writeText(res.invitationUrl);
-        toast(`Signing link for ${targetRec.name || targetRec.email} copied to clipboard!`);
-      }
-    } catch (err) {
-      toast(err.message || 'Failed to generate signing link');
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
   const handleCancel = async (r) => {
     if (!window.confirm(`Recall and void the signature request for "${r.document}"? The recipient link will be deactivated.`)) return;
     setActionLoading(r.id);
@@ -120,8 +103,8 @@ export function RequestsPage() {
           <span style={{ fontSize: '15px' }}>✦</span>
           <span>Brevo SMTP active: Transactional invitations, reminders, and execution certificates are delivered directly to recipient inboxes.</span>
         </div>
-        <div className="tablewrap">
-          <table>
+        <div className="requests-tablewrap">
+          <table className="requests-table">
             <thead>
               <tr>
                 <th>Document</th>
@@ -150,23 +133,11 @@ export function RequestsPage() {
                       {Array.isArray(r.recipients) && r.recipients.length > 0 ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                           {r.recipients.map((rec, idx) => (
-                            <div key={rec.id || idx} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                            <div key={rec.id || idx} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', flexWrap: 'wrap' }}>
                               <span>#{rec.order || idx + 1} <strong>{rec.name}</strong></span>
-                              <span style={{ color: 'var(--muted)', fontSize: '11px' }}>({rec.email})</span>
                               <span className={`status ${rec.status === 'signed' ? 'completed' : rec.status}`} style={{ fontSize: '10px', padding: '2px 6px' }}>
                                 {rec.status === 'signed' ? 'Signed' : rec.viewed_at ? 'Viewed' : 'Pending'}
                               </span>
-                              {r.status === 'pending' && rec.status !== 'signed' && (
-                                <button
-                                  type="button"
-                                  className="link"
-                                  style={{ fontSize: '11px', padding: '1px 4px', color: 'var(--accent)', textDecoration: 'none' }}
-                                  onClick={(e) => { e.stopPropagation(); handleCopyLink(r, rec); }}
-                                  title="Copy signing link for this recipient"
-                                >
-                                  📋 Copy
-                                </button>
-                              )}
                             </div>
                           ))}
                         </div>
@@ -186,14 +157,6 @@ export function RequestsPage() {
                         </button>
                         {r.status === 'pending' && (
                           <>
-                            <button
-                              className="btn"
-                              disabled={actionLoading === r.id}
-                              onClick={() => handleCopyLink(r)}
-                              title="Copy signing link to clipboard"
-                            >
-                              📋 Copy Link
-                            </button>
                             <button
                               className="btn"
                               disabled={actionLoading === r.id}
